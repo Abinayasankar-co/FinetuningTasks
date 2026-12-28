@@ -1,0 +1,43 @@
+{
+    "name": "finetuning-tasks",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    "runArgs": [
+        "--gpus",
+        "all",
+        "--shm-size=8g"
+    ],
+    "forwardPorts": [8890],
+    "workspaceFolder": "/workspace",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-toolsai.jupyter"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/opt/venv/bin/python",
+                "python.terminal.activateEnvironment": true,
+                "jupyter.defaultKernelName": "finetuning-tasks",
+                "files.watcherExclude": {
+                    "**/.git/**": true,
+                    "**/.venv/**": true,
+                    "**/__pycache__/**": true,
+                    "**/.pdm-build/**": true,
+                    "**/.cache/**": true
+                },
+                "python.analysis.exclude": [
+                    "**/.venv",
+                    "**/__pycache__",
+                    "**/.pdm-build",
+                    "**/.cache"
+                ]
+            }
+        }
+    },
+    "remoteUser": "root"
+}

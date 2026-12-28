@@ -1,0 +1,103 @@
+[project]
+name = "finetuning-tasks"
+version = "0.1.0"
+description = "LLM fine-tuning, quantization, and pruning tasks with Hugging Face and TRL"
+authors = [
+    {name = "Abinayasankar-co", email = "abinayasankar2004@gmail.com"},
+]
+dependencies = [
+    # -------------------------
+    # Deep Learning - CUDA 12.4
+    # -------------------------
+    "torch",
+
+    # -------------------------
+    # Hugging Face & Fine-tuning
+    # -------------------------
+    "transformers",
+    "trl",
+    "peft",
+    "datasets",
+    "accelerate",
+    "bitsandbytes",
+    "evaluate",
+    "huggingface-hub",
+    "safetensors",
+    "sentencepiece",
+    "protobuf",
+    "einops",
+
+    # -------------------------
+    # Data manipulation & ML utilities
+    # -------------------------
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "pyarrow",
+
+    # -------------------------
+    # Visualization
+    # -------------------------
+    "matplotlib",
+
+    # -------------------------
+    # Utilities
+    # -------------------------
+    "tqdm",
+    "requests",
+    "pydantic",
+    "pyyaml",
+    "python-dotenv",
+]
+requires-python = ">=3.12,<3.14"
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
+
+[tool.pdm]
+distribution = true
+
+[dependency-groups]
+dev = [
+    # Notebooks & kernels
+    "jupyterlab",
+    "notebook",
+    "ipykernel",
+    "ipywidgets",
+
+    # Testing
+    "pytest",
+    "pytest-cov",
+
+    # Code quality
+    "ruff",
+    "mypy",
+]
+
+[tool.pdm.resolution]
+respect-source-order = true
+
+[[tool.pdm.source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+verify_ssl = true
+exclude_packages = [
+    "torch",
+    "torchvision",
+    "torchaudio",
+]
+
+# Official PyTorch CUDA 12.4 package index (compatible with RTX 4060 / driver 566.x).
+[[tool.pdm.source]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+verify_ssl = true
+include_packages = [
+    "torch",
+    "torchvision",
+    "torchaudio",
+]
