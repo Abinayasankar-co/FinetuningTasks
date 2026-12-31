@@ -1,6 +1,6 @@
 # FinetuningTasks
 
-Certain fine-tuning, quantization, and pruning tasks built with Hugging Face (`transformers`, `trl`, `peft`, `datasets`, `accelerate`, `bitsandbytes`, `evaluate`) and PyTorch (CUDA 12.4), managed with [PDM](https://pdm-project.org/).
+Certain fine-tuning, quantization, and pruning tasks built with Hugging Face (`transformers`, `trl`, `peft`, `datasets`, `accelerate`, `bitsandbytes`, `evaluate`), `unsloth`, `xformers`, and PyTorch (CUDA 12.4), managed with [PDM](https://pdm-project.org/).
 
 ## Project Structure
 
@@ -42,9 +42,28 @@ devcontainer up --workspace-folder .
 devcontainer exec --workspace-folder . bash
 ```
 
-## Local PDM Usage
+## Run in Debug Mode
 
 ```powershell
+# Start container detached with ptrace enabled and debugpy port 5678 exposed
+docker run -d --gpus all --shm-size=8g --name finetuning-tasks `
+  --cap-add=SYS_PTRACE --security-opt seccomp=unconfined `
+  -p 8888:8888 -p 5678:5678 `
+  -v "${PWD}:/workspace" `
+  -v "hf-cache:/root/.cache/huggingface" `
+  finetuning-tasks:latest sleep infinity
+
+# Open an interactive shell inside the running container
+docker exec -it finetuning-tasks bash
+
+# Run a Python script under debugpy (attach from VS Code on localhost:5678)
+docker exec -it finetuning-tasks python -m debugpy --listen 0.0.0.0:5678 --wait-for-client <script.py>
+```
+
+## PDM Lockfile (Linux container target)
+
+```powershell
+py -3.12 -m pdm lock --group :all --platform linux --python "==3.12.*" --implementation cpython
 py -3.12 -m pdm install --group :all
 py -3.12 -m pdm run python -m ipykernel install --user --name finetuning-tasks --display-name "Python (finetuning-tasks)"
 ```

@@ -9,7 +9,9 @@ dependencies = [
     # -------------------------
     # Deep Learning - CUDA 12.4
     # -------------------------
-    "torch",
+    "torch==2.6.0",
+    "xformers==0.0.29.post3; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchao==0.13.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
 
     # -------------------------
     # Hugging Face & Fine-tuning
@@ -17,6 +19,7 @@ dependencies = [
     "transformers",
     "trl",
     "peft",
+    "unsloth",
     "datasets",
     "accelerate",
     "bitsandbytes",

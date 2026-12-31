@@ -68,6 +68,8 @@ RUN apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=120 update \
     curl \
     ca-certificates \
     libgomp1 \
+    gcc \
+    libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
