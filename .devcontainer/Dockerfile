@@ -78,7 +78,11 @@ WORKDIR /workspace
 COPY --from=builder /workspace/.venv /opt/venv
 
 # Rewrite hardcoded /workspace/.venv paths in scripts, pyvenv.cfg, and Jupyter kernelspec
-RUN grep -rlI '/workspace/.venv' /opt/venv/bin /opt/venv/pyvenv.cfg /opt/venv/share/jupyter/kernels | xargs -r sed -i 's|/workspace/.venv|/opt/venv|g'
+RUN grep -rlI '/workspace/.venv' /opt/venv/bin /opt/venv/pyvenv.cfg /opt/venv/share/jupyter/kernels | xargs -r sed -i 's|/workspace/.venv|/opt/venv|g' \
+    && /opt/venv/bin/python -m ipykernel install --prefix=/usr/local --name finetuning-tasks --display-name "Python (finetuning-tasks)" \
+    && /opt/venv/bin/python -c "import json, pathlib; p=pathlib.Path('/opt/venv/share/jupyter/kernels/python3/kernel.json'); d=json.loads(p.read_text()); d['argv'][0]='/opt/venv/bin/python'; p.write_text(json.dumps(d, indent=1))"
+
+ENV JUPYTER_PATH=/opt/venv/share/jupyter
 
 EXPOSE 8888
 

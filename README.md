@@ -1,5 +1,41 @@
 # FinetuningTasks
 
+## Unified Experiment Pipeline
+
+Run every ecommerce experiment through one JSON-driven entry point:
+
+```bash
+python -m finetuning_tasks.experiments.pipeline configs/ecommerce_experiments.json
+```
+
+Run with an inline JSON object:
+
+```bash
+python -m finetuning_tasks.experiments.pipeline '{"experiments":"exp01_tfidf_logreg","seed":42}'
+```
+
+The pipeline uses sklearn `StratifiedKFold` as the only train/test splitter
+for TF-IDF, encoder fine-tuning, and SFT. There is no separate holdout split or
+validation split: each fold provides the train and held-out test rows. The
+reported score is macro F1, with its fold mean and spread saved in
+`data/outputs/<experiment>/metrics.json`. Each fold's macro F1 is also saved
+separately in `data/outputs/<experiment>/fold_XX/metrics.json`.
+
+The three flat experiment files are run through the pipeline without `argparse`:
+
+```python
+from finetuning_tasks.experiments.pipeline import ExperimentPipeline
+
+pipeline = ExperimentPipeline("configs/ecommerce_experiments.json")
+results = pipeline.run("all")
+
+# Run only selected experiments across all configured folds.
+results = pipeline.run(["exp01_tfidf_logreg"])
+
+# Notebook-friendly conditional trigger.
+results = pipeline.run_if(True, "exp02_encoder_finetune")
+```
+
 Certain fine-tuning, quantization, and pruning tasks built with Hugging Face (`transformers`, `trl`, `peft`, `datasets`, `accelerate`, `bitsandbytes`, `evaluate`), `unsloth`, `xformers`, and PyTorch (CUDA 12.4), managed with [PDM](https://pdm-project.org/).
 
 ## Project Structure
@@ -11,10 +47,21 @@ FinetuningTasks/
 │   └── devcontainer.json
 ├── src/
 │   └── finetuning_tasks/
-│       ├── __init__.py
+│       ├── experiments/
+│       │   ├── pipeline.py
+│       │   ├── data_utils.py
+│       │   ├── compare_results.py
+│       │   ├── exp01_tfidf_logreg.py
+│       │   ├── exp02_encoder_finetune.py
+│       │   └── exp03_unsloth_sft.py
 │       └── notebooks/
 │           ├── DeqcodeQuantumFinetuningSFT.ipynb
-│           └── PruningVeto.ipynb
+│           ├── PruningVeto.ipynb
+│           └── experiments.ipynb
+├── configs/
+│   └── ecommerce_experiments.json
+├── tests/
+    └── test_experiment_pipeline.py
 ├── .dockerignore
 ├── .gitignore
 ├── pdm.lock

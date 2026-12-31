@@ -209,6 +209,7 @@ __marimo__/
 # ML / Hugging Face / Training Artifacts
 .cache/
 unsloth_compiled_cache/
+data/
 out/
 outputs/
 wandb/
